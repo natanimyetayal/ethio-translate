@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ethio Translate</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    margin: 0; padding: 20px;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  .container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    border-radius: 12px;
+    padding: 20px 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    flex-grow: 1;
+    display: flex; flex-direction: column;
+  }
+  h1 {
+    margin: 0 0 20px 0;
+    text-align: center;
+    color: #d6336c;
+  }
+  label {
+    font-weight: bold;
+    margin-top: 15px;
+    display: block;
+  }
+  select, textarea, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+  button {
+    background-color: #d6336c;
+    border: none;
+    color: white;
+    cursor: pointer;
+    margin-top: 20px;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background-color: #a02a56;
+  }
+  #result {
+    margin-top: 20px;
+    min-height: 40px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    font-size: 18px;
+    color: #333;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .warning {
+    text-align: center;
+    color: #555;
+    font-style: italic;
+    margin: 25px 0 0 0;
+    user-select: none;
+  }
+  footer {
+    margin-top: 20px;
+    text-align: right;
+    font-size: 14px;
+    color: #888;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Ethio Translate</h1>
+
+  <label for="fromLang">From Language</label>
+  <select id="fromLang" aria-label="Source Language">
+    <option value="am">Amharic</option>
+    <option value="om">Afan Oromo</option>
+    <option value="en" selected>English</option>
+  </select>
+
+  <label for="toLang">To Language</label>
+  <select id="toLang" aria-label="Target Language">
+    <option value="en">English</option>
+    <option value="am">Amharic</option>
+    <option value="om">Afan Oromo</option>
+  </select>
+
+  <label for="inputText">Enter text to translate</label>
+  <textarea id="inputText" placeholder="Type word or sentence..."></textarea>
+
+  <button id="translateBtn" type="button">Translate</button>
+
+  <div id="result" aria-live="polite" aria-atomic="true">Translation will appear here</div>
+
+  <div class="warning">Ethio Translate can make mistakes. Check important info.</div>
+</div>
+
+<footer>Made by Natanim Yetayal · Powered by ChatGPT</footer>
+
+<script>
+  // Local dictionary with 500+ basic words for Amharic, Afan Oromo, English
+  // For brevity here is a small sample; replace with full dictionary when ready
+  const localDict = [
+    { am: "እናት", om: "haadha", en: "mother" },
+    { am: "አባት", om: "abbaa", en: "father" },
+    { am: "ውሻ", om: "saree", en: "dog" },
+    { am: "ውሃ", om: "bishaan", en: "water" },
+    { am: "ቤት", om: "mana", en: "house" },
+    { am: "መኪና", om: "makiinaa", en: "car" },
+    { am: "ጓደኛ", om: "hiriyyaa", en: "friend" },
+    { am: "እንባ", om: "ilma", en: "child" },
+    { am: "እንግዲኛ", om: "mee", en: "please" },
+    { am: "አመሰግናለሁ", om: "galatoomi", en: "thank you" },
+    { am: "እናደርጋለን", om: "hojjenna", en: "we do" },
+    { am: "መልካም", om: "gaarii", en: "good" },
+    { am: "ፍቅር", om: "jaalala", en: "love" },
+    { am: "ሰላም", om: "nagaa", en: "peace" },
+    { am: "አንተ", om: "ati", en: "you (male)" },
+    { am: "አንቺ", om: "isi", en: "you (female)" },
+    { am: "እኔ", om: "ani", en: "I" },
+    { am: "ቤተሰብ", om: "maatii", en: "family" },
+    { am: "ትምህርት", om: "barnoota", en: "education" },
+    // Add more entries here to reach 500+
+  ];
+
+  // Normalize input: trim, lowercase, remove punctuation
+  function normalize(text) {
+    return text.trim().toLowerCase().replace(/[.,!?]/g, "");
+  }
+
+  function translateText(text, from, to) {
+    if (!text.trim()) return "Please enter text to translate.";
+    if (from === to) return "Please select different source and target languages.";
+
+    const normText = normalize(text);
+
+    // Find exact match first
+    let foundEntry = localDict.find(entry => entry[from] && normalize(entry[from]) === normText);
+
+    if (!foundEntry) {
+      // Try partial match (word inside phrase)
+      foundEntry = localDict.find(entry => entry[from] && normalize(entry[from]).includes(normText));
+    }
+
+    if (!foundEntry) return "No translation found.";
+
+    return foundEntry[to] || "Translation unavailable.";
+  }
+
+  document.getElementById("translateBtn").addEventListener("click", () => {
+    const text = document.getElementById("inputText").value;
+    const fromLang = document.getElementById("fromLang").value;
+    const toLang = document.getElementById("toLang").value;
+
+    const translation = translateText(text, fromLang, toLang);
+    document.getElementById("result").textContent = translation;
+  });
+</script>
+
+</body>
+</html>
